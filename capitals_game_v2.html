@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Столицы мира</title>
+<style>
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #1e5631;
+    background-image: radial-gradient(circle at center, #256b3b 0%, #164023 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #fff;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  body {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    padding: 12px 14px 18px 14px;
+  }
+
+  /* Верхняя панель в стиле карточного стола */
+  .top-bar {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+    z-index: 10;
+  }
+  .stats-group {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+  }
+  .actions-group {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+  }
+  .badge {
+    background: rgba(0, 0, 0, 0.38);
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: bold;
+    margin-right: 8px;
+    margin-bottom: 6px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+  }
+  .lives-box {
+    color: #ff6b6b;
+    letter-spacing: 2px;
+  }
+  .side-btn {
+    background: #eee;
+    color: #111;
+    border: none;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: bold;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-left: 6px;
+    margin-bottom: 6px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    -webkit-transition: transform 0.15s ease;
+    transition: transform 0.15s ease;
+  }
+  .side-btn:first-child {
+    margin-left: 0;
+  }
+  .side-btn:active {
+    -webkit-transform: scale(0.95);
+    transform: scale(0.95);
+  }
+
+  /* Центральная карточка вопроса */
+  .center-area {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    -webkit-justify-content: center;
+    justify-content: center;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-flex-grow: 1;
+    flex-grow: 1;
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+  }
+  .question-card {
+    width: 100%;
+    background: #fff;
+    color: #111;
+    border-radius: 16px;
+    padding: 22px 18px;
+    text-align: center;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+    margin-bottom: 16px;
+    position: relative;
+    -webkit-transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  }
+  .question-card.card-enter {
+    -webkit-animation: cardDeal 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: cardDeal 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @-webkit-keyframes cardDeal {
+    0% { opacity: 0; -webkit-transform: translateY(-20px) scale(0.92); transform: translateY(-20px) scale(0.92); }
+    100% { opacity: 1; -webkit-transform: translateY(0) scale(1); transform: translateY(0) scale(1); }
+  }
+  @keyframes cardDeal {
+    0% { opacity: 0; -webkit-transform: translateY(-20px) scale(0.92); transform: translateY(-20px) scale(0.92); }
+    100% { opacity: 1; -webkit-transform: translateY(0) scale(1); transform: translateY(0) scale(1); }
+  }
+  .q-subtitle {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #666;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .q-country {
+    font-size: 26px;
+    font-weight: 800;
+    color: #164023;
+    line-height: 1.2;
+  }
+  .q-region {
+    font-size: 13px;
+    color: #888;
+    margin-top: 6px;
+  }
+
+  /* 4 варианта ответа */
+  .options-grid {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .opt-btn {
+    width: 48.5%;
+    background: #fff;
+    color: #111;
+    border: none;
+    border-radius: 12px;
+    padding: 15px 10px;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+    -webkit-transition: transform 0.15s ease, background-color 0.2s ease, opacity 0.25s ease;
+    transition: transform 0.15s ease, background-color 0.2s ease, opacity 0.25s ease;
+    min-height: 54px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .opt-btn:active:not(:disabled) {
+    -webkit-transform: scale(0.96);
+    transform: scale(0.96);
+  }
+  .opt-btn.correct {
+    background: #2e7d32 !important;
+    color: #fff !important;
+    box-shadow: 0 0 15px rgba(76, 175, 80, 0.8);
+  }
+  .opt-btn.wrong {
+    background: #c62828 !important;
+    color: #fff !important;
+  }
+  .opt-btn.eliminated {
+    opacity: 0.22;
+    pointer-events: none;
+  }
+
+  /* Нижняя панель: статус и подсказка */
+  .bottom-bar {
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .status-text {
+    font-size: 15px;
+    font-weight: 600;
+    min-height: 22px;
+    margin-bottom: 8px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  }
+  .hint-btn {
+    background: #ffb300;
+    color: #111;
+    border: none;
+    padding: 12px 24px;
+    font-size: 15px;
+    font-weight: bold;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+    min-height: 44px;
+  }
+  .hint-btn:disabled {
+    background: rgba(120, 120, 120, 0.65);
+    color: #bbb;
+    cursor: default;
+    box-shadow: none;
+  }
+
+  /* Модальное окно проигрыша / победы */
+  .overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.78);
+    display: none;
+    -webkit-justify-content: center;
+    justify-content: center;
+    -webkit-align-items: center;
+    align-items: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-box {
+    background: #fff;
+    color: #111;
+    border-radius: 16px;
+    padding: 24px 20px;
+    max-width: 380px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+  }
+  .modal-box h2 {
+    margin: 0 0 10px 0;
+    font-size: 24px;
+    color: #1e5631;
+  }
+  .modal-box p {
+    margin: 0 0 18px 0;
+    font-size: 15px;
+    color: #444;
+    line-height: 1.4;
+  }
+  .modal-btn {
+    background: #ffb300;
+    color: #111;
+    border: none;
+    padding: 12px 24px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 10px;
+    cursor: pointer;
+    width: 100%;
+    margin-bottom: 8px;
+  }
+  .modal-btn:last-child {
+    margin-bottom: 0;
+  }
+  .modal-btn.secondary {
+    background: #e0e0e0;
+    color: #222;
+  }
+
+  /* Боковая выдвижная панель со списком всех стран мира */
+  .drawer-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    z-index: 200;
+  }
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: -100%;
+    width: 88%;
+    max-width: 400px;
+    height: 100%;
+    background: #f7f9f8;
+    color: #111;
+    z-index: 201;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    box-shadow: -6px 0 24px rgba(0,0,0,0.5);
+    -webkit-transition: right 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: right 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .drawer.open {
+    right: 0;
+  }
+  .drawer-header {
+    background: #1e5631;
+    color: #fff;
+    padding: 14px 16px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    -webkit-align-items: center;
+    align-items: center;
+  }
+  .drawer-header h3 {
+    margin: 0;
+    font-size: 17px;
+  }
+  .close-drawer {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: #fff;
+    font-size: 18px;
+    font-weight: bold;
+    border-radius: 8px;
+    padding: 4px 10px;
+    cursor: pointer;
+  }
+  .search-box {
+    padding: 10px 14px;
+    background: #e8eeea;
+    border-bottom: 1px solid #d0dbd4;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 15px;
+    border: 1px solid #bbb;
+    border-radius: 8px;
+    outline: none;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .countries-list {
+    -webkit-flex-grow: 1;
+    flex-grow: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 14px;
+  }
+  .country-row {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    -webkit-align-items: center;
+    align-items: center;
+    padding: 11px 4px;
+    border-bottom: 1px solid #e0e6e2;
+    font-size: 14px;
+  }
+  .c-name {
+    font-weight: 700;
+    color: #164023;
+  }
+  .c-cap {
+    color: #444;
+    font-weight: 500;
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Верхняя панель -->
+  <div class="top-bar">
+    <div class="stats-group">
+      <div class="badge" id="level-badge">Уровень: 1 / 20</div>
+      <div class="badge" id="progress-badge">Вопрос: 1 / 10</div>
+      <div class="badge lives-box" id="lives-badge">❤️❤️❤️</div>
+    </div>
+    <div class="actions-group">
+      <button type="button" class="side-btn" onclick="openRestartMenu()">🔄 Начать заново</button>
+      <button type="button" class="side-btn" onclick="openDrawer()">🌍 Все страны (195)</button>
+    </div>
+  </div>
+
+  <!-- Центр: карточка страны и 4 варианта -->
+  <div class="center-area">
+    <div class="question-card" id="question-card">
+      <div class="q-subtitle">Назовите столицу страны</div>
+      <div class="q-country" id="country-name">Франция</div>
+      <div class="q-region" id="country-region">Европа</div>
+    </div>
+
+    <div class="options-grid" id="options-grid"></div>
+  </div>
+
+  <!-- Низ: статус и подсказка -->
+  <div class="bottom-bar">
+    <div class="status-text" id="status-text">Выберите правильный вариант ответа</div>
+    <button type="button" class="hint-btn" id="hint-btn" onclick="useHint()">💡 Подсказка (3)</button>
+  </div>
+
+  <!-- Окно окончания уровня / проигрыша / сброса -->
+  <div class="overlay" id="modal-overlay">
+    <div class="modal-box">
+      <h2 id="modal-title">Уровень провален!</h2>
+      <p id="modal-desc">У вас закончились жизни. Вы начнёте этот же уровень заново.</p>
+      <button type="button" class="modal-btn" id="modal-btn" onclick="handleModalAction()">Начать уровень заново</button>
+      <button type="button" class="modal-btn secondary" id="modal-btn-sec" style="display:none;" onclick="handleSecondaryModalAction()">С 1-го уровня</button>
+    </div>
+  </div>
+
+  <!-- Боковая панель справочника стран -->
+  <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
+  <div class="drawer" id="countries-drawer">
+    <div class="drawer-header">
+      <h3>Справочник стран мира</h3>
+      <button type="button" class="close-drawer" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="search-box">
+      <input type="text" id="search-input" placeholder="Поиск по стране или столице..." oninput="filterCountries()">
+    </div>
+    <div class="countries-list" id="countries-list"></div>
+  </div>
+
+<script>
+// Полный список 195 стран мира (отсортирован по сложности для 20 уровней)
+var ALL_COUNTRIES = [
+  // Уровень 1-2: Самые известные
+  { c: "Россия", cap: "Москва", r: "Европа / Азия" },
+  { c: "Франция", cap: "Париж", r: "Европа" },
+  { c: "Германия", cap: "Берлин", r: "Европа" },
+  { c: "Италия", cap: "Рим", r: "Европа" },
+  { c: "Испания", cap: "Мадрид", r: "Европа" },
+  { c: "Великобритания", cap: "Лондон", r: "Европа" },
+  { c: "США", cap: "Вашингтон", r: "Северная Америка" },
+  { c: "Китай", cap: "Пекин", r: "Азия" },
+  { c: "Япония", cap: "Токио", r: "Азия" },
+  { c: "Украина", cap: "Киев", r: "Европа" },
+
+  { c: "Польша", cap: "Варшава", r: "Европа" },
+  { c: "Турция", cap: "Анкара", r: "Азия / Европа" },
+  { c: "Египет", cap: "Каир", r: "Африка" },
+  { c: "Бразилия", cap: "Бразилиа", r: "Южная Америка" },
+  { c: "Канада", cap: "Оттава", r: "Северная Америка" },
+  { c: "Австралия", cap: "Канберра", r: "Океания" },
+  { c: "Индия", cap: "Нью-Дели", r: "Азия" },
+  { c: "Греция", cap: "Афины", r: "Европа" },
+  { c: "Чехия", cap: "Прага", r: "Европа" },
+  { c: "Австрия", cap: "Вена", r: "Европа" },
+
+  // Уровень 3-4: Популярные направления и соседи
+  { c: "Беларусь", cap: "Минск", r: "Европа" },
+  { c: "Казахстан", cap: "Астана", r: "Азия" },
+  { c: "Грузия", cap: "Тбилиси", r: "Азия" },
+  { c: "Армения", cap: "Ереван", r: "Азия" },
+  { c: "Азербайджан", cap: "Баку", r: "Азия" },
+  { c: "Швеция", cap: "Стокгольм", r: "Европа" },
+  { c: "Норвегия", cap: "Осло", r: "Европа" },
+  { c: "Финляндия", cap: "Хельсинки", r: "Европа" },
+  { c: "Португалия", cap: "Лиссабон", r: "Европа" },
+  { c: "Нидерланды", cap: "Амстердам", r: "Европа" },
+
+  { c: "Бельгия", cap: "Брюссель", r: "Европа" },
+  { c: "Швейцария", cap: "Берн", r: "Европа" },
+  { c: "Венгрия", cap: "Будапешт", r: "Европа" },
+  { c: "Румыния", cap: "Бухарест", r: "Европа" },
+  { c: "Болгария", cap: "София", r: "Европа" },
+  { c: "Сербия", cap: "Белград", r: "Европа" },
+  { c: "Хорватия", cap: "Загреб", r: "Европа" },
+  { c: "Дания", cap: "Копенгаген", r: "Европа" },
+  { c: "Ирландия", cap: "Дублин", r: "Европа" },
+  { c: "Южная Корея", cap: "Сеул", r: "Азия" },
+
+  // Уровень 5-6: Мир и известные страны
+  { c: "Мексика", cap: "Мехико", r: "Северная Америка" },
+  { c: "Аргентина", cap: "Буэнос-Айрес", r: "Южная Америка" },
+  { c: "Таиланд", cap: "Бангкок", r: "Азия" },
+  { c: "Вьетнам", cap: "Ханой", r: "Азия" },
+  { c: "Израиль", cap: "Иерусалим", r: "Азия" },
+  { c: "ОАЭ", cap: "Абу-Даби", r: "Азия" },
+  { c: "Саудовская Аравия", cap: "Эр-Рияд", r: "Азия" },
+  { c: "Иран", cap: "Тегеран", r: "Азия" },
+  { c: "Куба", cap: "Гавана", r: "Северная Америка" },
+  { c: "ЮАР", cap: "Претория", r: "Африка" },
+
+  { c: "Латвия", cap: "Рига", r: "Европа" },
+  { c: "Литва", cap: "Вильнюс", r: "Европа" },
+  { c: "Эстония", cap: "Таллин", r: "Европа" },
+  { c: "Молдова", cap: "Кишинёв", r: "Европа" },
+  { c: "Узбекистан", cap: "Ташкент", r: "Азия" },
+  { c: "Кыргызстан", cap: "Бишкек", r: "Азия" },
+  { c: "Таджикистан", cap: "Душанбе", r: "Азия" },
+  { c: "Туркменистан", cap: "Ашхабад", r: "Азия" },
+  { c: "Монголия", cap: "Улан-Батор", r: "Азия" },
+  { c: "Словакия", cap: "Братислава", r: "Европа" },
+
+  // Уровень 7-8
+  { c: "Словения", cap: "Любляна", r: "Европа" },
+  { c: "Исландия", cap: "Рейкьявик", r: "Европа" },
+  { c: "Кипр", cap: "Никосия", r: "Европа" },
+  { c: "Мальта", cap: "Валлетта", r: "Европа" },
+  { c: "Люксембург", cap: "Люксембург", r: "Европа" },
+  { c: "Албания", cap: "Тирана", r: "Европа" },
+  { c: "Северная Македония", cap: "Скопье", r: "Европа" },
+  { c: "Черногория", cap: "Подгорица", r: "Европа" },
+  { c: "Босния и Герцеговина", cap: "Сараево", r: "Европа" },
+  { c: "Новая Зеландия", cap: "Веллингтон", r: "Океания" },
+
+  { c: "Индонезия", cap: "Джакарта", r: "Азия" },
+  { c: "Малайзия", cap: "Куала-Лумпур", r: "Азия" },
+  { c: "Сингапур", cap: "Сингапур", r: "Азия" },
+  { c: "Филиппины", cap: "Манила", r: "Азия" },
+  { c: "Пакистан", cap: "Исламабад", r: "Азия" },
+  { c: "Ирак", cap: "Багдад", r: "Азия" },
+  { c: "Сирия", cap: "Дамаск", r: "Азия" },
+  { c: "Иордания", cap: "Амман", r: "Азия" },
+  { c: "Ливан", cap: "Бейрут", r: "Азия" },
+  { c: "Северная Корея", cap: "Пхеньян", r: "Азия" },
+
+  // Уровень 9-10
+  { c: "Чили", cap: "Сантьяго", r: "Южная Америка" },
+  { c: "Перу", cap: "Лима", r: "Южная Америка" },
+  { c: "Колумбия", cap: "Богота", r: "Южная Америка" },
+  { c: "Венесуэла", cap: "Каракас", r: "Южная Америка" },
+  { c: "Эквадор", cap: "Кито", r: "Южная Америка" },
+  { c: "Уругвай", cap: "Монтевидео", r: "Южная Америка" },
+  { c: "Парагвай", cap: "Асунсьон", r: "Южная Америка" },
+  { c: "Боливия", cap: "Сукре", r: "Южная Америка" },
+  { c: "Марокко", cap: "Рабат", r: "Африка" },
+  { c: "Тунис", cap: "Тунис", r: "Африка" },
+
+  { c: "Алжир", cap: "Алжир", r: "Африка" },
+  { c: "Ливия", cap: "Триполи", r: "Африка" },
+  { c: "Кения", cap: "Найроби", r: "Африка" },
+  { c: "Эфиопия", cap: "Аддис-Абеба", r: "Африка" },
+  { c: "Нигерия", cap: "Абуджа", r: "Африка" },
+  { c: "Гана", cap: "Аккра", r: "Африка" },
+  { c: "Сенегал", cap: "Дакар", r: "Африка" },
+  { c: "Танзания", cap: "Додома", r: "Африка" },
+  { c: "Непал", cap: "Катманду", r: "Азия" },
+  { c: "Шри-Ланка", cap: "Шри-Джаяварденепура-Котте", r: "Азия" },
+
+  // Уровень 11-12
+  { c: "Бангладеш", cap: "Дакка", r: "Азия" },
+  { c: "Мьянма", cap: "Нейпьидо", r: "Азия" },
+  { c: "Камбоджа", cap: "Пномпень", r: "Азия" },
+  { c: "Лаос", cap: "Вьентьян", r: "Азия" },
+  { c: "Афганистан", cap: "Кабул", r: "Азия" },
+  { c: "Катар", cap: "Доха", r: "Азия" },
+  { c: "Кувейт", cap: "Эль-Кувейт", r: "Азия" },
+  { c: "Оман", cap: "Маскат", r: "Азия" },
+  { c: "Йемен", cap: "Сана", r: "Азия" },
+  { c: "Бахрейн", cap: "Манама", r: "Азия" },
+
+  { c: "Монако", cap: "Монако", r: "Европа" },
+  { c: "Андорра", cap: "Андорра-ла-Велья", r: "Европа" },
+  { c: "Лихтенштейн", cap: "Вадуц", r: "Европа" },
+  { c: "Сан-Марино", cap: "Сан-Марино", r: "Европа" },
+  { c: "Ватикан", cap: "Ватикан", r: "Европа" },
+  { c: "Панама", cap: "Панама", r: "Северная Америка" },
+  { c: "Коста-Рика", cap: "Сан-Хосе", r: "Северная Америка" },
+  { c: "Ямайка", cap: "Кингстон", r: "Северная Америка" },
+  { c: "Доминиканская Республика", cap: "Санто-Доминго", r: "Северная Америка" },
+  { c: "Гаити", cap: "Порт-о-Пренс", r: "Северная Америка" },
+
+  // Уровень 13-14
+  { c: "Гватемала", cap: "Гватемала", r: "Северная Америка" },
+  { c: "Гондурас", cap: "Тегусигальпа", r: "Северная Америка" },
+  { c: "Сальвадор", cap: "Сан-Сальвадор", r: "Северная Америка" },
+  { c: "Никарагуа", cap: "Манагуа", r: "Северная Америка" },
+  { c: "Белиз", cap: "Бельмопан", r: "Северная Америка" },
+  { c: "Багамские Острова", cap: "Нассау", r: "Северная Америка" },
+  { c: "Барбадос", cap: "Бриджтаун", r: "Северная Америка" },
+  { c: "Тринидад и Тобаго", cap: "Порт-о-Спейн", r: "Северная Америка" },
+  { c: "Гайана", cap: "Джорджтаун", r: "Южная Америка" },
+  { c: "Суринам", cap: "Парамарибо", r: "Южная Америка" },
+
+  { c: "Ангола", cap: "Луанда", r: "Африка" },
+  { c: "Мозамбик", cap: "Мапуту", r: "Африка" },
+  { c: "Замбия", cap: "Лусака", r: "Африка" },
+  { c: "Зимбабве", cap: "Хараре", r: "Африка" },
+  { c: "Намибия", cap: "Виндхук", r: "Африка" },
+  { c: "Ботсвана", cap: "Габороне", r: "Африка" },
+  { c: "Мадагаскар", cap: "Антананариву", r: "Африка" },
+  { c: "Камерун", cap: "Яунде", r: "Африка" },
+  { c: "Кот-д’Ивуар", cap: "Ямусукро", r: "Африка" },
+  { c: "Уганда", cap: "Кампала", r: "Африка" },
+
+  // Уровень 15-16
+  { c: "Судан", cap: "Хартум", r: "Африка" },
+  { c: "Южный Судан", cap: "Джуба", r: "Африка" },
+  { c: "Сомали", cap: "Могадишо", r: "Африка" },
+  { c: "Демократическая Республика Конго", cap: "Киншаса", r: "Африка" },
+  { c: "Республика Конго", cap: "Браззавиль", r: "Африка" },
+  { c: "Мали", cap: "Бамако", r: "Африка" },
+  { c: "Нигер", cap: "Ниамей", r: "Африка" },
+  { c: "Чад", cap: "Нджамена", r: "Африка" },
+  { c: "Буркина-Фасо", cap: "Уагадугу", r: "Африка" },
+  { c: "Гвинея", cap: "Конакри", r: "Африка" },
+
+  { c: "Руанда", cap: "Кигали", r: "Африка" },
+  { c: "Бурунди", cap: "Гитега", r: "Африка" },
+  { c: "Малави", cap: "Лилонгве", r: "Африка" },
+  { c: "Бенин", cap: "Порто-Ново", r: "Африка" },
+  { c: "Того", cap: "Ломе", r: "Африка" },
+  { c: "Сьерра-Леоне", cap: "Фритаун", r: "Африка" },
+  { c: "Либерия", cap: "Монровия", r: "Африка" },
+  { c: "Мавритания", cap: "Нуакшот", r: "Африка" },
+  { c: "Габон", cap: "Либревиль", r: "Африка" },
+  { c: "Эритрея", cap: "Асмэра", r: "Африка" },
+
+  // Уровень 17-18
+  { c: "Джибути", cap: "Джибути", r: "Африка" },
+  { c: "Гамбия", cap: "Банжул", r: "Африка" },
+  { c: "Гвинея-Бисау", cap: "Бисау", r: "Африка" },
+  { c: "Экваториальная Гвинея", cap: "Малабо", r: "Африка" },
+  { c: "Центральноафриканская Республика", cap: "Банги", r: "Африка" },
+  { c: "Лесото", cap: "Масеру", r: "Африка" },
+  { c: "Эсватини", cap: "Мбабане", r: "Африка" },
+  { c: "Кабо-Верде", cap: "Прая", r: "Африка" },
+  { c: "Маврикий", cap: "Порт-Луи", r: "Африка" },
+  { c: "Сейшельские Острова", cap: "Виктория", r: "Африка" },
+
+  { c: "Коморы", cap: "Морони", r: "Африка" },
+  { c: "Сан-Томе и Принсипи", cap: "Сан-Томе", r: "Африка" },
+  { c: "Мальдивы", cap: "Мале", r: "Азия" },
+  { c: "Бруней", cap: "Бандар-Сери-Бегаван", r: "Азия" },
+  { c: "Бутан", cap: "Тхимпху", r: "Азия" },
+  { c: "Восточный Тимор", cap: "Дили", r: "Азия" },
+  { c: "Папуа — Новая Гвинея", cap: "Порт-Морсби", r: "Океания" },
+  { c: "Фиджи", cap: "Сува", r: "Океания" },
+  { c: "Соломоновы Острова", cap: "Хониара", r: "Океания" },
+  { c: "Вануату", cap: "Порт-Вила", r: "Океания" },
+
+  // Уровень 19-20: Океания и Карибы (максимальная сложность)
+  { c: "Самоа", cap: "Апиа", r: "Океания" },
+  { c: "Тонга", cap: "Нукуалофа", r: "Океания" },
+  { c: "Кирибати", cap: "Южная Тарава", r: "Океания" },
+  { c: "Микронезия", cap: "Паликир", r: "Океания" },
+  { c: "Маршалловы Острова", cap: "Маджуро", r: "Океания" },
+  { c: "Палау", cap: "Нгерулмуд", r: "Океания" },
+  { c: "Науру", cap: "Ярен", r: "Океания" },
+  { c: "Тувалу", cap: "Фунафути", r: "Океания" },
+  { c: "Антигуа и Барбуда", cap: "Сент-Джонс", r: "Северная Америка" },
+  { c: "Гренада", cap: "Сент-Джорджес", r: "Северная Америка" },
+
+  { c: "Доминика", cap: "Розо", r: "Северная Америка" },
+  { c: "Сент-Винсент и Гренадины", cap: "Кингстаун", r: "Северная Америка" },
+  { c: "Сент-Китс и Невис", cap: "Бастер", r: "Северная Америка" },
+  { c: "Сент-Люсия", cap: "Кастри", r: "Северная Америка" },
+  { c: "Государство Палестина", cap: "Рамалла", r: "Азия" }
+];
+
+var QUESTIONS_PER_LEVEL = 10;
+var TOTAL_LEVELS = Math.ceil(ALL_COUNTRIES.length / QUESTIONS_PER_LEVEL);
+
+var currentLevel = 1;
+var levelQuestions = [];
+var qIndex = 0;
+var lives = 3;
+var hints = 3;
+var isAnswered = false;
+var modalMode = 'retry'; // 'retry' | 'next' | 'win' | 'restart_menu'
+
+function shuffleArray(arr) {
+  var copy = arr.slice();
+  for (var i = copy.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var temp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = temp;
+  }
+  return copy;
+}
+
+function startLevel(lvl) {
+  currentLevel = lvl;
+  lives = 3;
+  hints = 3;
+  qIndex = 0;
+  isAnswered = false;
+
+  var startIdx = (currentLevel - 1) * QUESTIONS_PER_LEVEL;
+  var endIdx = Math.min(startIdx + QUESTIONS_PER_LEVEL, ALL_COUNTRIES.length);
+  var slice = ALL_COUNTRIES.slice(startIdx, endIdx);
+  levelQuestions = shuffleArray(slice);
+
+  document.getElementById('modal-overlay').style.display = 'none';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  isAnswered = false;
+  var q = levelQuestions[qIndex];
+
+  // Обновление шапки
+  document.getElementById('level-badge').innerText = 'Уровень: ' + currentLevel + ' / ' + TOTAL_LEVELS;
+  document.getElementById('progress-badge').innerText = 'Вопрос: ' + (qIndex + 1) + ' / ' + levelQuestions.length;
+
+  var hearts = '';
+  for (var i = 0; i < 3; i++) {
+    hearts += (i < lives) ? '❤️' : '🖤';
+  }
+  document.getElementById('lives-badge').innerText = hearts;
+
+  var hintBtn = document.getElementById('hint-btn');
+  hintBtn.innerText = '💡 Подсказка (' + hints + ')';
+  hintBtn.disabled = (hints <= 0);
+
+  // Анимация карточки вопроса
+  var cardEl = document.getElementById('question-card');
+  cardEl.classList.remove('card-enter');
+  void cardEl.offsetWidth;
+  cardEl.classList.add('card-enter');
+
+  document.getElementById('country-name').innerText = q.c;
+  document.getElementById('country-region').innerText = q.r;
+  document.getElementById('status-text').innerText = 'Выберите правильную столицу';
+
+  // Подбор 3 неправильных вариантов (предпочтительно из того же региона)
+  var sameRegion = [];
+  var otherRegion = [];
+  for (var j = 0; j < ALL_COUNTRIES.length; j++) {
+    if (ALL_COUNTRIES[j].cap !== q.cap) {
+      if (ALL_COUNTRIES[j].r === q.r) {
+        sameRegion.push(ALL_COUNTRIES[j].cap);
+      } else {
+        otherRegion.push(ALL_COUNTRIES[j].cap);
+      }
+    }
+  }
+
+  var pool = shuffleArray(sameRegion).concat(shuffleArray(otherRegion));
+  var options = [q.cap, pool[0], pool[1], pool[2]];
+  options = shuffleArray(options);
+
+  var grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+
+  for (var k = 0; k < options.length; k++) {
+    (function(capName) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt-btn';
+      btn.innerText = capName;
+      btn.setAttribute('data-cap', capName);
+      btn.onclick = function() {
+        checkAnswer(btn, capName, q.cap);
+      };
+      grid.appendChild(btn);
+    })(options[k]);
+  }
+}
+
+function checkAnswer(btnEl, selectedCap, correctCap) {
+  if (isAnswered) return;
+  isAnswered = true;
+  document.getElementById('hint-btn').disabled = true;
+
+  var allBtns = document.getElementById('options-grid').getElementsByClassName('opt-btn');
+
+  if (selectedCap === correctCap) {
+    btnEl.className += ' correct';
+    document.getElementById('status-text').innerText = 'Верно! Отличная работа!';
+    setTimeout(nextStep, 850);
+  } else {
+    btnEl.className += ' wrong';
+    lives--;
+    // Подсвечиваем правильный вариант
+    for (var i = 0; i < allBtns.length; i++) {
+      if (allBtns[i].getAttribute('data-cap') === correctCap) {
+        allBtns[i].className += ' correct';
+      }
+    }
+
+    var hearts = '';
+    for (var h = 0; h < 3; h++) {
+      hearts += (h < lives) ? '❤️' : '🖤';
+    }
+    document.getElementById('lives-badge').innerText = hearts;
+
+    if (lives <= 0) {
+      document.getElementById('status-text').innerText = 'Жизни закончились! Правильно: ' + correctCap;
+      setTimeout(function() {
+        showModal(
+          'Уровень ' + currentLevel + ' не пройден',
+          'У вас закончились все 3 жизни. Нажмите кнопку ниже, чтобы начать уровень ' + currentLevel + ' с самого начала.',
+          'Начать уровень ' + currentLevel + ' заново',
+          'retry',
+          ''
+        );
+      }, 1100);
+    } else {
+      document.getElementById('status-text').innerText = 'Ошибка! Правильный ответ: ' + correctCap;
+      setTimeout(nextStep, 1300);
+    }
+  }
+}
+
+function useHint() {
+  if (isAnswered || hints <= 0) return;
+  var correctCap = levelQuestions[qIndex].cap;
+  var allBtns = document.getElementById('options-grid').getElementsByClassName('opt-btn');
+
+  var wrongVisible = [];
+  for (var i = 0; i < allBtns.length; i++) {
+    var cap = allBtns[i].getAttribute('data-cap');
+    if (cap !== correctCap && allBtns[i].className.indexOf('eliminated') === -1) {
+      wrongVisible.push(allBtns[i]);
+    }
+  }
+
+  if (wrongVisible.length === 0) return;
+
+  hints--;
+  var hintBtn = document.getElementById('hint-btn');
+  hintBtn.innerText = '💡 Подсказка (' + hints + ')';
+  if (hints <= 0) hintBtn.disabled = true;
+
+  // Убираем до 2 неверных вариантов (50/50)
+  wrongVisible = shuffleArray(wrongVisible);
+  var toRemove = Math.min(2, wrongVisible.length);
+  for (var j = 0; j < toRemove; j++) {
+    wrongVisible[j].className += ' eliminated';
+  }
+  document.getElementById('status-text').innerText = 'Подсказка убрала лишние варианты!';
+}
+
+function nextStep() {
+  qIndex++;
+  if (qIndex < levelQuestions.length) {
+    renderQuestion();
+  } else {
+    if (currentLevel < TOTAL_LEVELS) {
+      showModal(
+        'Уровень ' + currentLevel + ' пройден!',
+        'Вы ответили на все вопросы уровня. Впереди уровень ' + (currentLevel + 1) + ' — жизни и подсказки восстановлены!',
+        'Перейти на уровень ' + (currentLevel + 1),
+        'next',
+        ''
+      );
+    } else {
+      showModal(
+        'Поздравляем! Вы прошли всю игру!',
+        'Вы успешно угадали столицы всех 195 стран мира!',
+        'Сыграть сначала',
+        'win',
+        ''
+      );
+    }
+  }
+}
+
+function openRestartMenu() {
+  if (currentLevel === 1) {
+    startLevel(1);
+  } else {
+    showModal(
+      'Начать заново?',
+      'Выберите, хотите ли вы перезапустить текущий ' + currentLevel + '-й уровень или сбросить прогресс до 1-го уровня.',
+      'Перезапустить уровень ' + currentLevel,
+      'restart_menu',
+      'Начать с 1-го уровня'
+    );
+  }
+}
+
+function showModal(title, desc, btnText, mode, secBtnText) {
+  modalMode = mode;
+  document.getElementById('modal-title').innerText = title;
+  document.getElementById('modal-desc').innerText = desc;
+  document.getElementById('modal-btn').innerText = btnText;
+
+  var secBtn = document.getElementById('modal-btn-sec');
+  if (secBtnText) {
+    secBtn.innerText = secBtnText;
+    secBtn.style.display = 'block';
+  } else {
+    secBtn.style.display = 'none';
+  }
+
+  document.getElementById('modal-overlay').style.display = 'flex';
+}
+
+function handleModalAction() {
+  if (modalMode === 'retry' || modalMode === 'restart_menu') {
+    startLevel(currentLevel);
+  } else if (modalMode === 'next') {
+    startLevel(currentLevel + 1);
+  } else {
+    startLevel(1);
+  }
+}
+
+function handleSecondaryModalAction() {
+  startLevel(1);
+}
+
+// Справочник стран (боковая панель)
+function buildCountriesList(filterText) {
+  var listEl = document.getElementById('countries-list');
+  listEl.innerHTML = '';
+  var query = (filterText || '').toLowerCase().trim();
+
+  var sorted = ALL_COUNTRIES.slice().sort(function(a, b) {
+    return a.c.localeCompare(b.c, 'ru');
+  });
+
+  for (var i = 0; i < sorted.length; i++) {
+    var item = sorted[i];
+    if (query && item.c.toLowerCase().indexOf(query) === -1 && item.cap.toLowerCase().indexOf(query) === -1) {
+      continue;
+    }
+    var row = document.createElement('div');
+    row.className = 'country-row';
+
+    var left = document.createElement('div');
+    left.className = 'c-name';
+    left.innerText = item.c;
+
+    var right = document.createElement('div');
+    right.className = 'c-cap';
+    right.innerText = item.cap;
+
+    row.appendChild(left);
+    row.appendChild(right);
+    listEl.appendChild(row);
+  }
+}
+
+function openDrawer() {
+  buildCountriesList('');
+  document.getElementById('search-input').value = '';
+  document.getElementById('drawer-backdrop').style.display = 'block';
+  setTimeout(function() {
+    document.getElementById('countries-drawer').className = 'drawer open';
+  }, 10);
+}
+
+function closeDrawer() {
+  document.getElementById('countries-drawer').className = 'drawer';
+  setTimeout(function() {
+    document.getElementById('drawer-backdrop').style.display = 'none';
+  }, 300);
+}
+
+function filterCountries() {
+  var val = document.getElementById('search-input').value;
+  buildCountriesList(val);
+}
+
+// Запуск игры
+startLevel(1);
+</script>
+</body>
+</html>
